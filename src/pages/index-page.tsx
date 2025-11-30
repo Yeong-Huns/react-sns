@@ -1,5 +1,9 @@
+import CreatePostButton from "@/components/post/create-post-button.tsx";
+
 export default function IndexPage() {
     return (
-        <div>index</div>
+        <div className={'flex flex-col gap-10'}>
+            <CreatePostButton/>
+        </div>
     )
 }

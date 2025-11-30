@@ -9,3 +9,8 @@ export type UseMutationCallback = {
     onMutate?: () => void,
     onSettled?: () => void,
 }
+
+export type Image = {
+    file: File,
+    previewUrl: string
+}
