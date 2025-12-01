@@ -8,10 +8,13 @@ import {toast} from "sonner";
 import type {Image} from "@/types.ts";
 import PostImagePreview from "@/components/post/post-image-preview.tsx";
 import {useSession} from "@/store/session.ts";
+import {useOpenAlertModal} from "@/store/alert-modal.ts";
 
 export default function PostEditorModal() {
+    const openAlertModal = useOpenAlertModal();
     const session = useSession();
     const {isOpen, close} = usePostEditorModal();
+
     const {mutate: createPost, isPending: isCreatePostPending} = useCreatePost({
         onSuccess: () => {
             close();
@@ -27,7 +30,34 @@ export default function PostEditorModal() {
     const textareaRef = useRef<HTMLTextAreaElement>(null);
     const fileInputRef = useRef<HTMLInputElement>(null);
 
+    useEffect(() => {
+        if (textareaRef.current) {
+            textareaRef.current.style.height = "auto";
+            textareaRef.current.style.height = textareaRef.current.scrollHeight + "px";
+        }
+    }, [content]);
+
+    useEffect(() => {
+        if (!isOpen) {
+            /* 이미지 캐시 삭제 */
+            images.forEach(img => URL.revokeObjectURL(img.previewUrl));
+            return;
+        }
+        textareaRef.current?.focus();
+        setContent("");
+        setImages([]);
+    }, [isOpen]);
+
     const handleCloseModal = () => {
+        if(content !== "" || images.length > 0) {
+            openAlertModal({
+                isOpen: true,
+                title: "게시글 작성이 마무리 되지 않았습니다.",
+                description: "이 화면에서 나가면 작성중이던 내용이 사라집니다.",
+                onPositive: () => close(),
+            })
+            return
+        }
         close();
     }
 
@@ -51,43 +81,14 @@ export default function PostEditorModal() {
 
     const handleDeleteImage = (image: Image) => {
         setImages(prev => prev.filter(img => img.previewUrl !== image.previewUrl));
+        URL.revokeObjectURL(image.previewUrl);
     }
-
-    useEffect(() => {
-        if (textareaRef.current) {
-            textareaRef.current.style.height = "auto";
-            textareaRef.current.style.height = textareaRef.current.scrollHeight + "px";
-        }
-    }, [content]);
-
-    useEffect(() => {
-        if (!isOpen) return;
-        textareaRef.current?.focus();
-        setContent("");
-        setImages([]);
-    }, [isOpen]);
 
     return <Dialog open={isOpen} onOpenChange={handleCloseModal}>
         <DialogContent className={'max-h-[90vh]'}>
             <DialogTitle>포스트 작성</DialogTitle>
             <textarea disabled={isCreatePostPending} ref={textareaRef} value={content} onChange={e => setContent(e.target.value)} className={'max-h-125 min-h-25 focus:outline-none'} placeholder={"내용을 작성해주세요."}/>
             <input onChange={handleSelectImages} ref={fileInputRef} type={'file'} accept={"image/*"} multiple className={'hidden'}/>
-            {/*{images.length > 0 &&
-				<Carousel>
-					<CarouselContent>
-                        {images.map(img =>
-                            <CarouselItem className={'basis-2/5'} key={img.previewUrl}>
-                                <div className={'relative'}>
-                                    <img className={'h-full w-full rounded-sm object-cover'} src={img.previewUrl} alt={'미리보기'}/>
-                                    <div onClick={() => handleDeleteImage(img)} className={'absolute top-0 right-0 m-1 cursor-pointer rounded-full bg-black/30 p-1'}>
-                                        <XIcon className={'h-4 w-4 text-white'}/>
-                                    </div>
-                                </div>
-                            </CarouselItem>)
-                        }
-					</CarouselContent>
-				</Carousel>
-            }*/}
             <PostImagePreview images={images} onRemove={handleDeleteImage}/>
             <Button onClick={() => fileInputRef.current?.click()} disabled={isCreatePostPending} variant={'outline'} className={'cursor-pointer'}>
                 <ImageIcon/>
