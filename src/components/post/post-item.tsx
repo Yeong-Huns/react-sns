@@ -1,11 +1,30 @@
-import type {Post} from "@/types.ts";
-import {Button} from "@/components/ui/button.tsx";
 import {Carousel, CarouselContent, CarouselItem} from "@/components/ui/carousel.tsx";
 import {HeartIcon, MessageCircle} from "lucide-react";
 import defaultAvatar from "@/assets/default-avatar.jpg";
 import {formatTimeAgo} from "@/lib/time.ts";
+import EditPostButton from "@/components/post/edit-post-button.tsx";
+import {useSession} from "@/store/session.ts";
+import DeletePostButton from "@/components/post/delete-post-button.tsx";
+import {usePostByIdData} from "@/hooks/queries/use-post-by-id-data.ts";
+import Loader from "@/components/loader.tsx";
+import Fallback from "@/components/fallback.tsx";
+import LikePostButton from "@/components/post/like-post-button.tsx";
 
-export default function PostItem(post: Post) {
+export default function PostItem({postId}: { postId:number }) {
+
+    const { data: post, isPending, isError } = usePostByIdData({
+        postId,
+        type: "FEED"
+    });
+
+    if(isPending) return <Loader/>
+    if(isError) return <Fallback/>;
+
+    const session = useSession();
+    const userId = session?.user.id;
+
+    const isMine = post.author.id === userId;
+
     return (
         <div className="flex flex-col gap-4 border-b pb-8">
             <div className="flex justify-between">
@@ -26,12 +45,12 @@ export default function PostItem(post: Post) {
                 </div>
 
                 <div className="text-muted-foreground flex text-sm">
-                    <Button className="cursor-pointer" variant={"ghost"}>
-                        수정
-                    </Button>
-                    <Button className="cursor-pointer" variant={"ghost"}>
-                        삭제
-                    </Button>
+                    {isMine && (
+                        <>
+                            <EditPostButton {...post}/>
+                            <DeletePostButton id={post.id}/>
+                        </>
+                    )}
                 </div>
             </div>
 
@@ -59,16 +78,13 @@ export default function PostItem(post: Post) {
             </div>
 
             <div className="flex gap-2">
-                <div className="hover:bg-muted flex cursor-pointer items-center gap-2 rounded-xl border-1 p-2 px-4 text-sm">
-                    <HeartIcon className="h-4 w-4" />
-                    <span>0</span>
-                </div>
+                <LikePostButton id={post.id} likeCount={post.like_count} isLiked={post.isLiked}/>
 
                 <div className="hover:bg-muted flex cursor-pointer items-center gap-2 rounded-xl border-1 p-2 px-4 text-sm">
-                    <MessageCircle className="h-4 w-4" />
+                    <MessageCircle className="h-4 w-4"/>
                     <span>댓글 달기</span>
                 </div>
             </div>
         </div>
-    );
+    )
 }

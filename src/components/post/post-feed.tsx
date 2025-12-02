@@ -9,8 +9,6 @@ export default function PostFeed() {
     const { data, error, isPending, fetchNextPage, isFetchingNextPage } = useInfinitePostsData();
     const { ref, inView } = useInView();
 
-
-
     useEffect(() => {
         if(inView) {
             fetchNextPage();
@@ -21,7 +19,7 @@ export default function PostFeed() {
     if(isPending) return <Loader/>
 
     return <div className={'flex flex-col gap-10'}>
-        {data.pages.map(page => page.map(post => <PostItem key={post.id} {...post}/>))}
+        {data.pages.map(page => page.map(postId => <PostItem key={postId} postId={postId}/>))}
         {isFetchingNextPage && <Loader/>}
         <div ref={ref}></div>
     </div>

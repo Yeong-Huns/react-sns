@@ -21,8 +21,8 @@ const useAlertModalStore = create(
     devtools(
         combine(initialState, (set) => ({
             actions: {
-                open: (params: OpenState) => {
-                    set({...params});
+                open: (params: Omit<OpenState, "isOpen">) => {
+                    set({...params, isOpen: true});
                 },
                 close: () => {
                     set({isOpen: false})

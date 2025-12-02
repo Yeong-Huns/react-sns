@@ -10,3 +10,17 @@ export async function uploadImage({file, filePath}: {file: File, filePath: strin
 
     return publicUrl;
 }
+
+export async function deleteImagesInPath(filePath: string) {
+    const {data: files ,error: fetchFilesError } = await supabase.storage
+        .from(BUCKET_NAME)
+        .list(filePath);
+
+    if(fetchFilesError) throw fetchFilesError;
+
+    const { error: removeError } = await supabase.storage.from(BUCKET_NAME).remove(
+        files.map(file => `${filePath}/${file.name}`)
+    );
+
+    if(removeError) throw removeError;
+}

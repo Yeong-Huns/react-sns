@@ -1,8 +1,8 @@
 import {PlusCircleIcon} from "lucide-react";
-import {useOpenPostEditorModal} from "@/store/post-editor-modal.ts";
+import {useOpenCreatePostEditorModal} from "@/store/post-editor-modal.ts";
 
 export default function CreatePostButton() {
-    const openPostEditorModal = useOpenPostEditorModal();
+    const openPostEditorModal = useOpenCreatePostEditorModal();
 
     return <div onClick={openPostEditorModal} className={'bg-muted text-muted-foreground rounded-xl cursor-pointer px-6 py-4'}>
         <div className={'flex justify-between items-center gap-2'}>

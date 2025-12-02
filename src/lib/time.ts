@@ -12,11 +12,14 @@ export function formatTimeAgo(time: Date | string | number) {
     if(hourDiff < 24) return `${hourDiff}시간 전`;
 
     const dayDiff = Math.floor(hourDiff / 24);
-    if(dayDiff < 7) `${dayDiff}일 전`;
+    if(dayDiff < 7) return `${dayDiff}일 전`;
 
     const weekDiff = Math.floor(dayDiff / 7);
-    if(weekDiff < 4) `${weekDiff}주 전`;
+    if(weekDiff < 4) return `${weekDiff}주 전`;
 
-    const monthDiff = Math.floor(weekDiff / 4);
-    return `${monthDiff}개월 전`;
+    const monthDiff = Math.floor(dayDiff / 30);
+    if (monthDiff < 12) return `${monthDiff}개월 전`;
+
+    const yearDiff = Math.floor(dayDiff / 365);
+    return `${yearDiff}년 전`;
 }
