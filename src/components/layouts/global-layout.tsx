@@ -3,6 +3,7 @@ import {Link, Outlet} from "react-router";
 import logo from "@/assets/react.svg";
 import profile from "@/assets/default-avatar.jpg";
 import {SunIcon} from "lucide-react";
+import ProfileButton from "@/components/layouts/header/profile-button.tsx";
 
 export default function GlobalLayout() {
     return (
@@ -17,7 +18,7 @@ export default function GlobalLayout() {
                         <div className={'hover:bg-muted cursor-pointer rounded-full p-2'}>
                             <SunIcon/>
                         </div>
-                        <img src={profile} alt={'profile'} className={'h-6'}/>
+                        <ProfileButton/>
                     </div>
                 </div>
             </header>

@@ -1,5 +1,5 @@
 import {Carousel, CarouselContent, CarouselItem} from "@/components/ui/carousel.tsx";
-import {HeartIcon, MessageCircle} from "lucide-react";
+import {MessageCircle} from "lucide-react";
 import defaultAvatar from "@/assets/default-avatar.jpg";
 import {formatTimeAgo} from "@/lib/time.ts";
 import EditPostButton from "@/components/post/edit-post-button.tsx";
@@ -9,16 +9,17 @@ import {usePostByIdData} from "@/hooks/queries/use-post-by-id-data.ts";
 import Loader from "@/components/loader.tsx";
 import Fallback from "@/components/fallback.tsx";
 import LikePostButton from "@/components/post/like-post-button.tsx";
+import {Link} from "react-router";
 
-export default function PostItem({postId}: { postId:number }) {
+export default function PostItem({postId}: { postId: number }) {
 
-    const { data: post, isPending, isError } = usePostByIdData({
+    const {data: post, isPending, isError} = usePostByIdData({
         postId,
         type: "FEED"
     });
 
-    if(isPending) return <Loader/>
-    if(isError) return <Fallback/>;
+    if (isPending) return <Loader/>
+    if (isError) return <Fallback/>;
 
     const session = useSession();
     const userId = session?.user.id;
@@ -29,11 +30,13 @@ export default function PostItem({postId}: { postId:number }) {
         <div className="flex flex-col gap-4 border-b pb-8">
             <div className="flex justify-between">
                 <div className="flex items-start gap-4">
-                    <img
-                        src={post.author.avatar_url || defaultAvatar}
-                        alt={`${post.author.nickname}의 프로필 이미지`}
-                        className="h-10 w-10 rounded-full object-cover"
-                    />
+                    <Link to={`profile/${post.author_id}`}>
+                        <img
+                            src={post.author.avatar_url || defaultAvatar}
+                            alt={`${post.author.nickname}의 프로필 이미지`}
+                            className="h-10 w-10 rounded-full object-cover"
+                        />
+                    </Link>
                     <div>
                         <div className="font-bold hover:underline">
                             {post.author.nickname}

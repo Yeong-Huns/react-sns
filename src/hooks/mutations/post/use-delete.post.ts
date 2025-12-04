@@ -16,7 +16,7 @@ export function useDeletePost(callbacks?: UseMutationCallback) {
                 await deleteImagesInPath(`${deletedPost.author_id}/${deletedPost.id}`)
             }
 
-            queryClient.resetQueries({
+            await queryClient.resetQueries({
                 queryKey: QUERY_KEYS.post.list
             })
         },
